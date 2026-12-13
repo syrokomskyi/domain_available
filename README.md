@@ -27,7 +27,7 @@ _If you write an article about **DomainAvailable** or any of [these](https://pub
 
 ## 🖥️ How It Works
 
-Use [Instant Domain Search Check](https://instantdomainsearch.com) for check domain name.
+Use the documented [RDAP](https://rdap.org) standard (RFC 7482) for check domain name.
 
 ## 🚀 Usage
 

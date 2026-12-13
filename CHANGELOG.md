@@ -3,6 +3,10 @@
 All notable changes to the project `DomainAvailable` will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## Unreleased
+
+- Replaced the defunct undocumented `Instant Domain Search` scraper with the documented [RDAP](https://rdap.org) standard (RFC 7482) checker `RdapCheck`. The scraper API changed its response format and silently stopped returning results, which broke the package.
+
 ## 0.1.5
 
 - Provided a link to [webduet.de](https://webduet.de "The Modern Planet-Scale Site for Your Ambitions") into `README`.

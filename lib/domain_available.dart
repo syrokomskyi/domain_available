@@ -1,6 +1,6 @@
 library;
 
-export 'src/checkers/instant_domain_search_check.dart';
+export 'src/checkers/rdap_check.dart';
 
 export 'src/base_domain_available.dart';
 export 'src/base_domain_checker.dart';
