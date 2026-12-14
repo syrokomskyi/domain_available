@@ -1,37 +1,43 @@
-# Domain Available
+[warpgogol®](https://warpgogol.com) · open engineering
 
-![SDK version](https://badgen.net/pub/sdk-version/domain_available?style=for-the-badge)
-![Supported platforms](https://badgen.net/pub/flutter-platform/domain_available?style=for-the-badge)
-![Supported SDKs](https://badgen.net/pub/dart-platform/domain_available?style=for-the-badge)
+Check domain name availability across top-level domains through the documented RDAP standard (RFC 7482), with string helpers to validate, sanitize, and split domain names.
+Checking availability performs live network requests to public RDAP services; it needs connectivity and is only as current as the registries answering.
 
-![Cover - Domain Available](https://raw.githubusercontent.com/syrokomskyi/domain_available/master/images/cover.webp)
+[![Pub version](https://img.shields.io/pub/v/domain_available.svg)](https://pub.dev/packages/domain_available)
+[![CI](https://github.com/syrokomskyi/domain_available/actions/workflows/dart-ci.yml/badge.svg)](https://github.com/syrokomskyi/domain_available/actions/workflows/dart-ci.yml)
+[![Pub points](https://img.shields.io/pub/points/domain_available)](https://pub.dev/packages/domain_available/score)
 
-[![GitHub License](https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Pub Package](https://img.shields.io/pub/v/domain_available.svg?logo=dart&logoColor=00b9fc&color=blue&style=for-the-badge)](https://pub.dartlang.org/packages/domain_available)
-[![Code Size](https://img.shields.io/github/languages/code-size/syrokomskyi/domain_available?logo=github&logoColor=white&style=for-the-badge)](https://github.com/syrokomskyi/domain_available)
-[![Publisher](https://img.shields.io/pub/publisher/domain_available?style=for-the-badge)](https://pub.dev/publishers/syrokomskyi.com)
+[pub.dev](https://pub.dev/packages/domain_available) | [API reference](https://pub.dev/documentation/domain_available/latest/) | [Repository](https://github.com/syrokomskyi/domain_available) | [License](https://github.com/syrokomskyi/domain_available/blob/master/LICENSE)
 
-[![Build Status](https://img.shields.io/github/actions/workflow/status/syrokomskyi/domain_available/dart-ci.yml?logo=github-actions&logoColor=white&style=for-the-badge)](https://github.com/syrokomskyi/domain_available/actions)
-[![Pull Requests](https://img.shields.io/github/issues-pr/syrokomskyi/domain_available?logo=github&logoColor=white&style=for-the-badge)](https://github.com/syrokomskyi/domain_available/pulls)
-[![Issues](https://img.shields.io/github/issues/syrokomskyi/domain_available?logo=github&logoColor=white&style=for-the-badge)](https://github.com/syrokomskyi/domain_available/issues)
-[![Pub Score](https://img.shields.io/pub/points/domain_available?logo=dart&logoColor=00b9fc&style=for-the-badge)](https://pub.dev/packages/domain_available/score)
+## Quick start
 
-Checks if the domain is available. The easy-to-use and [well-tested](https://github.com/syrokomskyi/domain_available/tree/master/test) package.
-Feel free to use it in your awesome project.
+### AI-agent-assisted use
 
-[![CodeFactor](https://codefactor.io/repository/github/syrokomskyi/domain_available/badge?style=for-the-badge)](https://codefactor.io/repository/github/syrokomskyi/domain_available)
+Copy one of these prompts into your coding agent. Each prompt is a single line in the source; the page wraps it visually, and copying still yields the complete prompt.
 
-Share some ❤️ and star repo to support the [Domain Available](https://github.com/syrokomskyi/domain_available).
+**Integrate the package into your project:**
 
-_If you write an article about **DomainAvailable** or any of [these](https://pub.dev/packages?q=publisher%3Asyrokomskyi.com&sort=updated) packages, let me know and I'll post the URL of the article in the **README**_ 🤝
+> Add the Dart package `domain_available` to this project. Use `package:domain_available/domain_available.dart` and the package's checker API instead of handwritten WHOIS or RDAP glue. Create a minimal working example and make any required `pubspec.yaml` changes.
 
-## 🖥️ How It Works
+**Check availability for a list of project names:**
 
-Use the documented [RDAP](https://rdap.org) standard (RFC 7482) for check domain name.
+> Check domain availability for a shortlist of project names with `domain_available` in a Dart command-line application. Query the default TLD set for each name, print a compact table of taken versus available results, and make any required project changes.
 
-## 🚀 Usage
+### Deterministic setup
 
-### Check
+Install the package:
+
+```sh
+dart pub add domain_available
+```
+
+Import it:
+
+```dart
+import 'package:domain_available/domain_available.dart';
+```
+
+Check whether a domain is registered:
 
 ```dart
 final checked = await DomainAvailable('openai.com').firstRegisteredStatus();
@@ -39,65 +45,100 @@ print('The ${checked.domain} is ${checked.registeredStatus}.');
 ```
 
 ```text
-> The openai.com is taken.
+The openai.com is taken.
 ```
 
-### Sanitize
+## Capability map
+
+| Member | Kind | Description |
+| --- | --- | --- |
+| `DomainAvailable` | class | Entry point bound to the RDAP checker; construct with a second-level name or a full domain. |
+| `registeredStatus` | method | Returns one `CheckedDomain` per TLD in the requested set (defaults to `defaultTlds`). |
+| `firstRegisteredStatus` | method | Convenience wrapper returning the first `CheckedDomain` of the result list. |
+| `RdapCheck` | class | Checker implementing RFC 7482 through the rdap.org bootstrap service. |
+| `BaseDomainChecker` | class | Contract for plugging in alternative checkers. |
+| `CheckedDomain` | type | One domain and its `RegisteredStatus`. |
+| `RegisteredStatus` | enum | `taken`, `available`, or `unknown` when the registry answer is inconclusive. |
+| `defaultTlds` | constant | The default set of top-level domains checked when none is passed. |
+| `String.isValidDomain` | getter | Whether the string is a syntactically valid domain. |
+| `String.sanitizeDomain` | getter | Strips scheme, `www`, paths, and ports down to the bare domain. |
+| `String.splitNameTldDomain` | getter | Splits a domain string into its name and TLD parts. |
+
+## Usage
+
+The examples assume the import:
+
+```dart
+import 'package:domain_available/domain_available.dart';
+```
+
+### Check one domain
+
+```dart
+final checked = await DomainAvailable('openai.com').firstRegisteredStatus();
+print('The ${checked.domain} is ${checked.registeredStatus}.');
+```
+
+```text
+The openai.com is taken.
+```
+
+### Check a name across the default TLD set
+
+```dart
+final results = await DomainAvailable('myproject').registeredStatus();
+for (final r in results) {
+  print('${r.domain}: ${r.registeredStatus}');
+}
+```
+
+### Sanitize a URL down to the domain
 
 ```dart
 print('https://www.happy.com/path_to/page'.sanitizeDomain);
 ```
 
 ```text
-> happy.com
+happy.com
 ```
 
-## ✨ What's New
+### Custom checkers
 
-Look at [changelog](https://pub.dev/packages/domain_available/changelog).
+Implement `BaseDomainChecker` to query another source — a paid availability API, an internal registry — and pass it to the `DomainAvailable` constructor through the `checker` parameter.
 
-## 👋 Welcome
+Use the capability map for the complete API surface. Generated API documentation gives member-level signatures.
 
-If you encounter any problems, feel free to [open an issue](https://github.com/syrokomskyi/domain_available/issues). If you feel the package is missing a feature, please [raise a ticket](https://github.com/syrokomskyi/domain_available/issues) on Github and I'll look into it. Requests and suggestions are warmly welcome. Danke!
+## Platform notes and limitations
 
-Contributions are what make the open-source community such a great place to learn, create, take a new skills, and be inspired.
+The package is pure Dart and runs wherever the Dart SDK runs with network access.
 
-If this is your first contribution, I'll leave you with some of the best links I've found: they will help you get started or/and become even more efficient.
+Availability answers come from live RDAP responses. Registries rate-limit, redact, or occasionally fail to answer; inconclusive responses surface as `RegisteredStatus.unknown` rather than as a guess. Treat the result as a point-in-time signal, not a reservation — a domain reported available can be registered by someone else seconds later.
 
-- [Guide to Making a First Contribution](https://github.com/firstcontributions/first-contributions). You will find the guide in your native language.
-- [How to Contribute to Open Source](https://opensource.guide/how-to-contribute). Longread for deep diving for first-timers and for veterans.
-- [Summer Guide from Google](https://youtu.be/qGTQ7dEZXZc).
-- [CodeTriangle](https://codetriage.com). Free community tools for contributing to Open Source projects.
+## Verification
 
-The package **DomainAvailable** is open-source, stable and well-tested. Development happens on
-[GitHub](https://github.com/syrokomskyi/domain_available). Feel free to report issues
-or create a pull-request there.
+CI runs on Dart stable on Ubuntu. The workflow checks formatting, runs static analysis, and executes unit tests.
 
-General questions are best asked on
-[StackOverflow](https://stackoverflow.com/questions/tagged/domain_available).
+See [Dart CI](https://github.com/syrokomskyi/domain_available/actions/workflows/dart-ci.yml) and the [test suite](https://github.com/syrokomskyi/domain_available/tree/master/test).
 
-And here is a curated list of how you can help:
+## Contributing
 
-- Documenting the undocumented. Whenever you come across a class, property, or method within our codebase that you're familiar with and notice it lacks documentation, kindly spare a couple of minutes to jot down some helpful notes for your fellow developers.
-- Refining the code. While I'm aware it's primarily my responsibility to refactor the code, I wholeheartedly welcome any contributions you're willing to make in this area. Your insights and improvements are appreciated!
-- Constructive code reviews. Should you discover a more efficient approach to achieve something, I'm all ears. Your suggestions for enhancement are invaluable.
-- Sharing your examples. If you've experimented with our use cases or have crafted some examples of your own, feel free to add them to the `example` directory. Your practical insights can enrich our resource pool.
-- Fix typos/grammar mistakes.
-- Report bugs and scenarios that are difficult to implement.
-- Implement new features by making a pull-request.
+Read [CONTRIBUTING.md](https://github.com/syrokomskyi/domain_available/blob/master/CONTRIBUTING.md) before opening a pull request. Use [GitHub issues](https://github.com/syrokomskyi/domain_available/issues) for bug reports and feature proposals.
 
-## ✅ TODO (perhaps)
+## Acknowledgements
 
-Once you start using the **DomainAvailable**, it will become easy to choose the functionality to contribute. But if you already get everything you need from this package but have some free time, let me write here what I have planned:
+No additional acknowledgements are recorded for this package.
 
-- All feautures for this package into `README`.
-- Enhance a check with <https://lookup.icann.org>.
-- ? A checker with [Domain DA - PA Check](https://rapidapi.com/Glavier/api/domain-da-pa-check').
+## License and attribution
 
-It's just a habit of mine: writing down ideas that come to mind while working on a project. I confess that I rarely return to these notes. But now, hopefully, even if you don't have an idea yet, the above notes will help you choose the suitable "feature" and become a contributor to the open-source community.
+This package is distributed under the [MIT License](https://github.com/syrokomskyi/domain_available/blob/master/LICENSE).
 
-Ready [for 🪙](https://webduet.de "The Modern Planet-Scale Site for Your Ambitions")
-
-Created [with ❤️](https://syrokomskyi.com "Andrii Syrokomskyi")
+Originally created by Andrii Syrokomskyi.
+Maintained by Warpgogol as part of Warpgogol Open Engineering.
 
 [![fresher](https://img.shields.io/badge/maintained%20using-fresher-darkgreen.svg?style=for-the-badge)](https://github.com/syrokomskyi/fresher "Keeps Projects Up to Date")
+
+**Small tools. Serious engineering.**
+
+Read the source. Run the tests. Decide for yourself.
+
+[warpgogol®](https://warpgogol.com) · open engineering

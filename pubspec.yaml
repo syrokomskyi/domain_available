@@ -1,8 +1,7 @@
 name: domain_available
 description: >-
-  Checks if the domain is available. Use the documented RDAP standard
-  (RFC 7482) for check domain name.
-repository: https://github.com/signmotion/domain_available
+  Check domain name availability across top-level domains through the documented RDAP standard (RFC 7482), with string helpers to validate, sanitize, and split domain names.
+repository: https://github.com/syrokomskyi/domain_available
 topics:
   - domain
   - checker
