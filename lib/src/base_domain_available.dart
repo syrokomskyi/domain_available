@@ -17,8 +17,13 @@ abstract class BaseDomainAvailable {
   /// Returns a registered status for [name] in declared top level domains.
   Future<List<CheckedDomain>> registeredStatus({
     Set<String> tlds = defaultTlds,
-  }) =>
-      checker.registeredStatus(name, tlds: tlds);
+  }) {
+    if (tlds.isEmpty) {
+      throw ArgumentError.value(tlds, 'tlds', 'At least one TLD is required.');
+    }
+
+    return checker.registeredStatus(name, tlds: tlds);
+  }
 
   /// Returns a first registered status after call [registeredStatus].
   Future<CheckedDomain> firstRegisteredStatus({

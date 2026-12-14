@@ -5,6 +5,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ## Unreleased
 
+- Restored domain validation, sanitization, value equality, and deterministic RDAP checker tests. Known multi-label public suffixes are split by longest match; invalid or non-dotted hosts no longer sanitize into misleading domains.
 - Replaced the defunct undocumented `Instant Domain Search` scraper with the documented [RDAP](https://rdap.org) standard (RFC 7482) checker `RdapCheck`. The scraper API changed its response format and silently stopped returning results, which broke the package.
 
 ## 0.1.5

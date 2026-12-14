@@ -80,9 +80,9 @@ The openai.com is taken.
 | `CheckedDomain` | type | One domain and its `RegisteredStatus`. |
 | `RegisteredStatus` | enum | `taken`, `available`, or `unknown` when the registry answer is inconclusive. |
 | `defaultTlds` | constant | The default set of top-level domains checked when none is passed. |
-| `String.isValidDomain` | getter | Whether the string is a syntactically valid domain. |
-| `String.sanitizeDomain` | getter | Strips scheme, `www`, paths, and ports down to the bare domain. |
-| `String.splitNameTldDomain` | getter | Splits a domain string into its name and TLD parts. |
+| `String.isValidDomain` | getter | Whether the string is a syntactically valid bare domain or scheme-qualified host without a path beyond `/`, query, fragment, explicit port, or userinfo. |
+| `String.sanitizeDomain` | getter | Strips scheme, one leading `www.` label, paths, and ports down to the bare domain; returns an empty string for invalid or non-dotted hosts. |
+| `String.splitNameTldDomain` | getter | Splits a domain string into its name and TLD parts, recognizing the common multi-label suffixes `co.in`, `co.nz`, `co.uk`, `com.au`, and `com.mx`. |
 
 ## Usage
 
@@ -124,7 +124,7 @@ happy.com
 
 ### Custom checkers
 
-Implement `BaseDomainChecker` to query another source — a paid availability API, an internal registry — and pass it to the `DomainAvailable` constructor through the `checker` parameter.
+Implement `BaseDomainChecker` to query another source — a paid availability API, an internal registry — and pass it to the `DomainAvailable` constructor through the `checker` parameter. `RdapCheck` also accepts an injectable request transport so tests can exercise RDAP status mapping deterministically without network access.
 
 Use the capability map for the complete API surface. Generated API documentation gives member-level signatures.
 
@@ -133,6 +133,10 @@ Use the capability map for the complete API surface. Generated API documentation
 The package is pure Dart and runs wherever the Dart SDK runs with network access.
 
 Availability answers come from live RDAP responses. Registries rate-limit, redact, or occasionally fail to answer; inconclusive responses surface as `RegisteredStatus.unknown` rather than as a guess. Treat the result as a point-in-time signal, not a reservation — a domain reported available can be registered by someone else seconds later.
+
+Domain splitting recognizes the common multi-label public suffixes listed in the capability map. It does not embed the complete Public Suffix List; for an unknown multi-label suffix, the final label is treated as the TLD. Input that does not sanitize to a valid dotted hostname is rejected instead of being guessed. Internationalized names must already be punycode-encoded; Unicode-to-ASCII conversion is outside this package.
+
+Unit tests use a fake RDAP transport and do not require network access. Live network access is exercised by the example and by production use of the default `RdapCheck` transport.
 
 ## Verification
 

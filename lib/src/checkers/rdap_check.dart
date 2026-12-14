@@ -7,17 +7,29 @@ import '../list_checked_domain_ext.dart';
 import '../registered_status.dart';
 import '../utils_ext.dart';
 
+/// Performs one RDAP HTTP request.
+typedef RdapRequest = Future<Response> Function(Uri uri);
+
+Future<Response> _defaultRdapRequest(Uri uri) => get(uri);
+
 /// Uses the documented RDAP standard (RFC 7482) via the [rdap.org](https://rdap.org)
 /// bootstrap service that redirects to the authoritative registry for each TLD.
 ///
 /// \see https://rdap.org
 /// \see https://datatracker.ietf.org/doc/html/rfc7482
 class RdapCheck extends BaseDomainChecker {
-  const RdapCheck()
-      : super(
+  const RdapCheck({
+    this.request = _defaultRdapRequest,
+  }) : super(
           'RDAP Check',
           doc: 'https://rdap.org',
         );
+
+  /// The transport used for RDAP requests.
+  ///
+  /// Production code uses the default HTTP implementation; tests can inject a
+  /// deterministic transport without performing network requests.
+  final RdapRequest request;
 
   @override
   Future<List<CheckedDomain>> registeredStatus(
@@ -36,7 +48,7 @@ class RdapCheck extends BaseDomainChecker {
     );
   }
 
-  static Future<List<CheckedDomain>> _check(
+  Future<List<CheckedDomain>> _check(
     String name, {
     required Set<String> tlds,
   }) async =>
@@ -45,12 +57,12 @@ class RdapCheck extends BaseDomainChecker {
 
   /// A registered domain answers `200`, an available one `404` (RFC 7482).
   /// Any other response or a network error means [RegisteredStatus.unknown].
-  static Future<CheckedDomain> _checkOne(String name, String tld) async {
+  Future<CheckedDomain> _checkOne(String name, String tld) async {
     final uri = Uri.https('rdap.org', '/domain/$name.$tld');
 
     int? statusCode;
     try {
-      statusCode = (await get(uri)).statusCode;
+      statusCode = (await request(uri)).statusCode;
     } catch (_) {
       // no-op: the status is unknown
     }
