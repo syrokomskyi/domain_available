@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Entries are grouped by 
 
 ## Unreleased
 
+## 1.1.0
+
+### Changed
+
+- Raised the minimum Dart SDK constraint to `>=3.5.0 <4.0.0` for the current runtime dependency line.
+- Updated development dependency constraints: `test` `^1.34.0`.
+
 ## 1.0.0
 
 ### Changed
