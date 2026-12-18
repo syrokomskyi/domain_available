@@ -84,6 +84,36 @@ void main() async {
       expect(requested, [Uri.https('rdap.org', '/domain/openai.com.au')]);
     });
 
+    test('checks a bare second-level name across requested TLDs', () async {
+      final requested = <Uri>[];
+      final checker = DomainAvailable(
+        'example',
+        checker: RdapCheck(
+          request: (uri) async {
+            requested.add(uri);
+            return Response('', 404);
+          },
+        ),
+      );
+
+      final results = await checker.registeredStatus(tlds: {'com', 'dev'});
+
+      expect(
+        results.map((r) => (r.name, r.tld, r.registeredStatus)).toSet(),
+        {
+          ('example', 'com', RegisteredStatus.available),
+          ('example', 'dev', RegisteredStatus.available),
+        },
+      );
+      expect(
+        requested.toSet(),
+        {
+          Uri.https('rdap.org', '/domain/example.com'),
+          Uri.https('rdap.org', '/domain/example.dev'),
+        },
+      );
+    });
+
     test('rejects an empty TLD set', () async {
       final checker = DomainAvailable(
         'example.com',

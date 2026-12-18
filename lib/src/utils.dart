@@ -83,11 +83,17 @@ bool _isValidHostname(String host) {
 
 /// Split domain by name and TLD.
 ///
-/// Known multi-label public suffixes are matched longest-first. Unknown
-/// multi-label suffixes fall back to the final label; this helper does not
-/// embed the complete Public Suffix List.
+/// A valid single-label input is treated as a bare second-level name with an
+/// empty TLD. Known multi-label public suffixes are matched longest-first.
+/// Unknown multi-label suffixes fall back to the final label; this helper does
+/// not embed the complete Public Suffix List.
 /// Has as extension. See [UtilsDomainStringExt].
 (String name, String tld) splitNameTldDomain(String domain) {
+  final bareName = domain.trim().toLowerCase();
+  if (!bareName.contains('.') && _hostnameLabelPattern.hasMatch(bareName)) {
+    return (bareName, '');
+  }
+
   final sanitized = domain.sanitizeDomain;
   if (sanitized.isEmpty) {
     return ('', '');

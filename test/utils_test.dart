@@ -76,6 +76,13 @@ void main() async {
       expect('example.com.mx'.splitNameTldDomain, ('example', 'com.mx'));
     });
 
+    test('splits a bare second-level name with an empty TLD', () async {
+      expect('mydomain'.splitNameTldDomain, ('mydomain', ''));
+      expect('MYDOMAIN'.splitNameTldDomain, ('mydomain', ''));
+      expect('not a domain'.splitNameTldDomain, ('', ''));
+      expect('exa_mple'.splitNameTldDomain, ('', ''));
+    });
+
     test('keeps the final-label fallback for unknown suffixes', () async {
       expect('example.org.uk'.splitNameTldDomain, ('org', 'uk'));
     });

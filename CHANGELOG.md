@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Entries are grouped by 
 
 ## Unreleased
 
+## 1.1.1
+
+### Fixed
+
+- Restored the documented bare second-level-name workflow for `DomainAvailable` with `RdapCheck`: a valid name such as `example` is now checked across the requested TLD set instead of being rejected as unsplittable, while full domains still pin their own TLD.
+
 ## 1.1.0
 
 ### Changed
